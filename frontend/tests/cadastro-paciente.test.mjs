@@ -27,3 +27,10 @@ test('não consulta nem completa perfil durante o cadastro público', () => {
   assert.doesNotMatch(perfilSource, /pacientesApi\.cadastro/);
   assert.match(perfilSource, /if \(!paciente\?\.id\)/);
 });
+
+test('limita gênero aos valores do enum de paciente', () => {
+  assert.match(cadastroSource, /option value="Masculino"/);
+  assert.match(cadastroSource, /option value="Feminino"/);
+  assert.match(cadastroSource, /option value="Outro"/);
+  assert.doesNotMatch(cadastroSource, /field\('Gênero', 'genero'\)/);
+});
