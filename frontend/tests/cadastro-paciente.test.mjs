@@ -14,7 +14,7 @@ test('usa somente o endpoint oficial de cadastro do paciente', () => {
 
 test('envia no cadastro os dados das três etapas', () => {
   for (const campo of [
-    'nome', 'email', 'senha',
+    'nome', 'email', 'telefone', 'senha',
     'cpf', 'dataNascimento', 'genero',
     'logradouro', 'numero', 'bairro', 'cidade', 'uf', 'cep', 'complemento',
   ]) {
