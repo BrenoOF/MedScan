@@ -1,27 +1,120 @@
-﻿import { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { pacientesApi } from '../api/pacientes.js';
-import { Alert, Loading, PageHeading, PendingFeature } from '../components/Feedback.jsx';
+import { usuariosApi } from '../api/usuarios.js';
+import { buscarEnderecoPorCep } from '../api/cep.js';
+import { Alert, Loading, PageHeading } from '../components/Feedback.jsx';
 
-const READY=Boolean(import.meta.env.VITE_PACIENTE_CADASTRO_COMPLETO_PATH);
-export default function Perfil(){
-  const {user,role}=useAuth();
-  const [profile,setProfile]=useState(null);
-  const [loading,setLoading]=useState(role==='paciente');
+const EMPTY = {
+  nome:'', telefone:'', senha:'', cpf:'', dataNascimento:'', genero:'Outro',
+  cep:'', logradouro:'', numero:'', bairro:'', cidade:'', uf:'', complemento:'',
+};
+
+export default function Perfil() {
+  const { user, role, refresh } = useAuth();
+  const [form,setForm]=useState(EMPTY);
+  const [loading,setLoading]=useState(true);
+  const [saving,setSaving]=useState(false);
+  const [editing,setEditing]=useState(false);
   const [error,setError]=useState('');
-  const [notice,setNotice]=useState('');
-  const [busy,setBusy]=useState(false);
-  const [form,setForm]=useState({cpf:'',dataNascimento:'',genero:'',logradouro:'',numero:'',bairro:'',cidade:'',uf:'',cep:''});
+  const [success,setSuccess]=useState('');
+
   useEffect(()=>{
-    if(role!=='paciente'){setLoading(false);return;}
-    let mounted=true;pacientesApi.perfil().then(data=>{if(mounted){const p=data?.paciente||(data?.cpf?data:null);if(p)setProfile(p);}}).catch(e=>{if(mounted && e.status!==404)setError(e.message);}).finally(()=>{if(mounted)setLoading(false);});return()=>{mounted=false;};
-  },[role]);
-  async function submit(e){e.preventDefault();setError('');setNotice('');if(!READY){setError('O endpoint de cadastro completo ainda não está configurado. Nenhuma alteração foi feita.');return;}setBusy(true);try{const res=await pacientesApi.cadastroCompleto(form);if(!res)throw new Error('A API não confirmou o cadastro.');setNotice('Perfil atualizado conforme confirmação do servidor.');setProfile(res.paciente||res);}catch(e){setError(e.message);}finally{setBusy(false);}}
-  return <><PageHeading eyebrow="MINHA CONTA" title="Dados do perfil" description="Consulte suas informações e mantenha o cadastro organizado."/>
-  <div className="profile-layout"><section className="card profile-summary"><div className="profile-avatar">{(user?.nome||'U').charAt(0).toUpperCase()}</div><h2>{user?.nome||'Usuário'}</h2><p>{user?.email||'E-mail não informado'}</p><span className="profile-tag">{role==='administrador'?'Administrador':role==='atendente'?'Atendente':'Paciente'}</span><div className="profile-mini"><div><span>ID de usuário</span><strong>{user?.id ?? 'Não informado'}</strong></div><div><span>Cadastro</span><strong>{profile?'Perfil localizado':'Consulte seus dados'}</strong></div></div></section><section className="card profile-details"><div className="card-heading"><h2>Informações pessoais</h2><p>Dados fornecidos pelo servidor autenticado.</p></div>{loading?<Loading/>:<><div className="info-list"><div><span>Nome</span><strong>{user?.nome||'Não informado'}</strong></div><div><span>E-mail</span><strong>{user?.email||'Não informado'}</strong></div>{role==='paciente'&&<><div><span>CPF</span><strong>{profile?.cpf||'Não cadastrado'}</strong></div><div><span>Data de nascimento</span><strong>{profile?.dataNascimento||'Não cadastrada'}</strong></div><div><span>Gênero</span><strong>{profile?.genero||'Não informado'}</strong></div></>}</div>{error&&<Alert type="error">{error}</Alert>}{role!=='paciente'?<Alert type="info">A edição de perfis administrativos depende de autorização específica no backend.</Alert>:(!profile&&<Alert type="warning">Não encontramos um perfil de paciente completo. O cadastro do usuário e o cadastro do paciente são etapas diferentes.</Alert>)}</>}</section></div>
-  {role==='paciente'&&!profile&&<section className="card form-panel profile-register"><div className="card-heading"><h2>Completar cadastro do paciente</h2><p>Preencha os dados abaixo. O envio só será habilitado quando existir uma API segura que também crie o endereço do paciente.</p></div><PendingFeature feature="Cadastro completo" details="Atualmente o backend exige enderecoId e usuarioId sem oferecer uma forma segura de criar o endereço durante o cadastro. Para evitar vínculo incorreto, o formulário não enviará esses identificadores arbitrariamente."/><form onSubmit={submit}><div className="form-grid three"><label className="field"><span>CPF</span><input inputMode="numeric" maxLength={11} value={form.cpf} onChange={e=>setForm({...form,cpf:e.target.value.replace(/\D/g,'')})} placeholder="Somente números" required/></label><label className="field"><span>Data de nascimento</span><input type="date" max={new Date().toISOString().slice(0,10)} value={form.dataNascimento} onChange={e=>setForm({...form,dataNascimento:e.target.value})} required/></label><label className="field"><span>Gênero</span><select value={form.genero} onChange={e=>setForm({...form,genero:e.target.value})} required><option value="">Selecione</option><option value="Masculino">Masculino</option><option value="Feminino">Feminino</option><option value="Outro">Outro</option></select></label></div><h3 className="form-subheading">Endereço</h3><div className="form-grid three"><label className="field two-span"><span>Logradouro</span><input required value={form.logradouro} onChange={e=>setForm({...form,logradouro:e.target.value})}/></label><label className="field"><span>Número</span><input required value={form.numero} onChange={e=>setForm({...form,numero:e.target.value})}/></label><label className="field"><span>Bairro</span><input required value={form.bairro} onChange={e=>setForm({...form,bairro:e.target.value})}/></label><label className="field"><span>Cidade</span><input required value={form.cidade} onChange={e=>setForm({...form,cidade:e.target.value})}/></label><label className="field"><span>UF</span><input required maxLength={2} value={form.uf} onChange={e=>setForm({...form,uf:e.target.value.toUpperCase()})}/></label><label className="field"><span>CEP</span><input inputMode="numeric" maxLength={8} required value={form.cep} onChange={e=>setForm({...form,cep:e.target.value.replace(/\D/g,'')})}/></label></div>{notice&&<Alert type="success">{notice}</Alert>}<div className="form-actions"><button disabled={!READY||busy} className="btn btn-primary">{READY?(busy?'Salvando...':'Salvar dados do paciente'):'Aguardando API de cadastro completo'}</button></div></form></section>}
+    let mounted=true;
+    (async()=>{
+      try {
+        if(role==='paciente'){
+          const paciente=(await pacientesApi.perfil())?.paciente;
+          if (!paciente?.id) throw new Error('Perfil de paciente não encontrado.');
+          if(mounted)setForm({
+            ...EMPTY,
+            nome:paciente.usuario?.nome||user?.nome||'',
+            telefone:paciente.usuario?.telefone||user?.telefone||'',
+            cpf:paciente.cpf||'', dataNascimento:paciente.dataNascimento||'',
+            genero:paciente.genero||'Outro', cep:paciente.endereco?.cep||'',
+            logradouro:paciente.endereco?.logradouro||'', numero:paciente.endereco?.numero||'',
+            bairro:paciente.endereco?.bairro||'', cidade:paciente.endereco?.cidade||'',
+            uf:paciente.endereco?.uf||'', complemento:paciente.endereco?.complemento||'',
+          });
+        } else if(mounted) {
+          setForm({...EMPTY,nome:user?.nome||'',telefone:user?.telefone||''});
+        }
+      } catch(cause){if(mounted)setError(cause.message);}
+      finally{if(mounted)setLoading(false);}
+    })();
+    return()=>{mounted=false;};
+  },[role,user?.id]);
+
+  function update(key,value){setForm(current=>({...current,[key]:value}));setError('');setSuccess('');}
+  async function lookupCep(){
+    try{
+      const address=await buscarEnderecoPorCep(form.cep);
+      setForm(current=>({...current,...address}));
+    }catch(cause){setError(cause.message);}
+  }
+  async function submit(event){
+    event.preventDefault();setSaving(true);setError('');setSuccess('');
+    try{
+      if(role==='paciente') await pacientesApi.atualizar(form);
+      else await usuariosApi.atualizarPerfil({nome:form.nome,telefone:form.telefone,senha:form.senha});
+      await refresh();
+      setForm(current=>({...current,senha:''}));
+      setEditing(false);
+      setSuccess('Perfil atualizado com sucesso.');
+    }catch(cause){setError(cause.message||'Não foi possível atualizar o perfil.');}
+    finally{setSaving(false);}
+  }
+
+  return <>
+    <PageHeading eyebrow="MINHA CONTA" title="Dados do perfil" description="Consulte e atualize suas informações." action={!editing&&<button className="btn btn-primary" onClick={()=>setEditing(true)}><i className="pi pi-pencil"/> Editar perfil</button>}/>
+    {error&&<Alert type="error" onClose={()=>setError('')}>{error}</Alert>}
+    {success&&<Alert type="success">{success}</Alert>}
+    {loading?<Loading/>:<div className="profile-layout">
+      <section className="card profile-summary">
+        <div className="profile-avatar">{(form.nome||'U').charAt(0).toUpperCase()}</div>
+        <h2>{form.nome||'Usuário'}</h2><p>{user?.email||'E-mail não informado'}</p>
+        <span className="profile-tag">{role==='administrador'?'Administrador':role==='atendente'?'Atendente':'Paciente'}</span>
+      </section>
+      <section className="card profile-details">
+        <div className="card-heading"><h2>Informações do perfil</h2><p>Confira seus dados e atualize apenas o que for necessário.</p></div>
+        <form className="profile-form" onSubmit={submit}>
+          <div className="profile-form-section">
+            <div className="profile-section-heading"><span><i className="pi pi-user"/></span><div><h3>Dados da conta</h3><p>Informações usadas para contato e identificação da conta.</p></div></div>
+            <div className="form-grid two">
+             <label className="field"><span>Nome <b>*</b></span><input required disabled={!editing} value={form.nome} onChange={e=>update('nome',e.target.value)}/></label>
+             <label className="field"><span>Telefone</span><input disabled={!editing} value={form.telefone} onChange={e=>update('telefone',e.target.value)}/></label>
+             <label className="field field-wide"><span>E-mail</span><input disabled value={user?.email||''}/><small>O e-mail não pode ser alterado para preservar sua sessão.</small></label>
+            </div>
+          </div>
+          {role==='paciente'&&<>
+            <div className="profile-form-section">
+              <div className="profile-section-heading"><span><i className="pi pi-id-card"/></span><div><h3>Identificação</h3><p>Dados vinculados ao seu cadastro de paciente.</p></div></div>
+              <div className="form-grid two">
+               <label className="field"><span>CPF</span><input disabled value={form.cpf}/><small>Dado de identificação. Solicite correção ao suporte.</small></label>
+               <label className="field"><span>Data de nascimento</span><input type="date" disabled value={form.dataNascimento}/><small>Dado de identificação. Solicite correção ao suporte.</small></label>
+               <label className="field"><span>Gênero <b>*</b></span><select required disabled={!editing} value={form.genero} onChange={e=>update('genero',e.target.value)}><option>Masculino</option><option>Feminino</option><option>Outro</option></select></label>
+              </div>
+            </div>
+            <div className="profile-form-section">
+              <div className="profile-section-heading"><span><i className="pi pi-map-marker"/></span><div><h3>Endereço</h3><p>Utilizado para localizar as unidades de saúde mais próximas.</p></div></div>
+              <div className="form-grid two">
+               <label className="field"><span>CEP <b>*</b></span><div className="field-inline"><input required disabled={!editing} value={form.cep} onChange={e=>update('cep',e.target.value)}/>{editing&&<button type="button" className="btn btn-outline" onClick={lookupCep}>Buscar</button>}</div></label>
+               <label className="field"><span>Logradouro <b>*</b></span><input required disabled={!editing} value={form.logradouro} onChange={e=>update('logradouro',e.target.value)}/></label>
+              <label className="field"><span>Número <b>*</b></span><input required disabled={!editing} value={form.numero} onChange={e=>update('numero',e.target.value)}/></label>
+              <label className="field"><span>Bairro <b>*</b></span><input required disabled={!editing} value={form.bairro} onChange={e=>update('bairro',e.target.value)}/></label>
+              <label className="field"><span>Cidade <b>*</b></span><input required disabled={!editing} value={form.cidade} onChange={e=>update('cidade',e.target.value)}/></label>
+              <label className="field"><span>UF <b>*</b></span><input required maxLength={2} disabled={!editing} value={form.uf} onChange={e=>update('uf',e.target.value.toUpperCase())}/></label>
+               <label className="field"><span>Complemento</span><input disabled={!editing} value={form.complemento} onChange={e=>update('complemento',e.target.value)}/></label>
+              </div>
+            </div>
+          </>}
+          {editing&&<div className="profile-form-section">
+            <div className="profile-section-heading"><span><i className="pi pi-lock"/></span><div><h3>Segurança</h3><p>Preencha somente se quiser trocar sua senha.</p></div></div>
+            <div className="form-grid two"><label className="field"><span>Nova senha</span><input type="password" minLength={6} placeholder="Deixe vazio para manter a atual" value={form.senha} onChange={e=>update('senha',e.target.value)}/></label></div>
+          </div>}
+          {editing&&<div className="form-actions"><button type="button" className="btn btn-outline" onClick={()=>{setEditing(false);setForm(current=>({...current,senha:''}));}}>Cancelar</button><button className="btn btn-primary" disabled={saving}>{saving?'Salvando...':'Salvar alterações'}</button></div>}
+        </form>
+      </section>
+    </div>}
   </>;
 }
-
-
-

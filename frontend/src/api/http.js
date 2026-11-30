@@ -11,7 +11,7 @@ export class ApiError extends Error {
 
 export class FeatureUnavailableError extends ApiError {
   constructor(label) {
-    super(`${label} ainda depende da disponibilização do endpoint correspondente no backend.`, 501);
+    super(`${label} ainda não está disponível.`, 501);
     this.name = 'FeatureUnavailableError';
   }
 }
@@ -19,7 +19,7 @@ export class FeatureUnavailableError extends ApiError {
 export function optionalPath(path, label) {
   if (!path?.trim()) throw new FeatureUnavailableError(label);
   if (!path.startsWith('/') || path.startsWith('//') || path.includes('://')) {
-    throw new ApiError('Configuração de caminho da API inválida. Consulte o arquivo .env.', 0);
+    throw new ApiError('Não foi possível acessar este recurso.', 0);
   }
   return path;
 }
@@ -59,7 +59,7 @@ export async function apiRequest(path, { method = 'GET', body, signal } = {}) {
     });
   } catch (error) {
     if (error?.name === 'AbortError') throw error;
-    throw new ApiError('Não foi possível conectar ao servidor. Confirme se o Spring Boot está em execução.', 0);
+    throw new ApiError('Não foi possível conectar. Verifique sua conexão e tente novamente.', 0);
   }
 
   if (response.status === 204) return null;
@@ -74,9 +74,9 @@ export async function apiRequest(path, { method = 'GET', body, signal } = {}) {
       400: 'Dados inválidos. Confira os campos e tente novamente.',
       401: 'Sua sessão expirou ou suas credenciais são inválidas.',
       403: 'Você não possui permissão para realizar esta operação.',
-      404: 'Recurso não encontrado. Verifique se a API está atualizada.',
+      404: 'Recurso não encontrado.',
       409: 'Não foi possível concluir: existe um conflito com os dados cadastrados.',
-      500: 'Ocorreu um erro no servidor. Tente novamente mais tarde.',
+      500: 'Ocorreu um erro inesperado. Tente novamente mais tarde.',
     };
     throw new ApiError(data?.message || data?.mensagem || fallbacks[response.status] || `Erro HTTP ${response.status}.`, response.status, data);
   }
@@ -85,6 +85,7 @@ export async function apiRequest(path, { method = 'GET', body, signal } = {}) {
 
 export const post = (path, body = {}, options = {}) => apiRequest(path, { method: 'POST', body, ...options });
 export const get = (path, options = {}) => apiRequest(path, { method: 'GET', ...options });
+
 
 
 

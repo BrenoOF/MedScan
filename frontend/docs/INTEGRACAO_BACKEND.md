@@ -10,7 +10,7 @@ Todos foram exercitados contra o backend Spring Boot e um MariaDB de teste, com 
 |---|---|---|---|
 | CSRF | GET | `/csrf` | `{ "token": "..." }` |
 | Login | POST | `/usuario/usuarioLogin` | `{ "email", "senha" }` → `{ "usuario", "message" }` |
-| Cadastro público | POST | `/paciente/pacienteCadastroCompleto` | nome, e-mail, senha, cpf, dataNascimento, genero, logradouro, numero, bairro, cidade, uf, cep, complemento |
+| Cadastro público | POST | `/paciente/pacienteCadastro` | nome, e-mail, telefone, senha, cpf, dataNascimento, genero, logradouro, numero, bairro, cidade, uf, cep, complemento |
 | Sessão | GET | `/usuario/usuarioSession` | `{ "usuario": { ... } }`; 401 sem sessão |
 | Logout | POST | `/usuario/usuarioLogout` | `{}` → `{ "message" }` |
 | Usuários | POST | `/usuario/usuarioList` | `{ "filtro": "listar todos" }` ou `nome`, `email`, `nivel` com `valor` |

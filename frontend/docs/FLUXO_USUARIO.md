@@ -20,7 +20,7 @@ flowchart TD
 
 ## Cadastro
 
-O cadastro público é exclusivo para paciente e usa `POST /paciente/pacienteCadastroCompleto`.
+O cadastro público é exclusivo para paciente e usa `POST /paciente/pacienteCadastro`, enviando os dados das três etapas antes de qualquer consulta ao perfil.
 Os dados ficam em memória enquanto o usuário avança ou volta entre as três etapas. Cada etapa é validada antes do avanço; o login só é aberto após a resposta de sucesso do backend.
 
 O payload do cadastro corresponde ao `PacienteCadastroCompletoRequest`: dados de usuário, dados pessoais e endereço. Identificadores de usuário e nível de acesso não são aceitos pelo formulário.
