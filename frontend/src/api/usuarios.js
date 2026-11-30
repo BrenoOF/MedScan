@@ -19,6 +19,3 @@ export const usuariosApi = {
   excluir: (id) => post('/usuario/usuarioDelete', { id }),
   editar: (usuario) => post(optionalPath(import.meta.env.VITE_USUARIO_EDITAR_PATH, 'A edição de usuários'), usuario),
 };
-
-
-

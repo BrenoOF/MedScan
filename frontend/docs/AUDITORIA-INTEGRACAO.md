@@ -150,7 +150,7 @@ As telas de administrador consultam dados reais por `usuarioAdminService`/`usuar
 |---|---|---|
 | `/usuario/usuarioLogin` | POST | Login |
 | `/usuario/usuarioLogout` | POST | Logout |
-| `/paciente/pacienteCadastro` | POST | Cadastro de usuário, paciente e endereço |
+| `/paciente/pacienteCadastroCompleto` | POST | Cadastro transacional de paciente |
 | `/unidadeSaude/unidadeSaudeList` | POST | Lista de UBS |
 | `/tipoServico/listarPorUnidade` | POST | Serviços da UBS selecionada |
 | `/agendamento/agendamentoNew` | POST | Criação do agendamento |

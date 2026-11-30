@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+﻿import { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { pacientesApi } from '../api/pacientes.js';
 import { Alert, Loading, PageHeading } from '../components/Feedback.jsx';
@@ -17,23 +17,23 @@ export default function Perfil() {
 
     let mounted = true;
     pacientesApi.perfil()
-      .then((data) => {
-        if (!mounted) return;
-        const paciente = data?.paciente;
-        if (!paciente?.id) {
-          throw new Error('O servidor não confirmou um perfil de paciente válido.');
-        }
-        setProfile(paciente);
-      })
-      .catch((cause) => {
-        if (mounted) {
-          setProfile(null);
-          setError(cause.message || 'Não foi possível consultar o perfil.');
-        }
-      })
-      .finally(() => {
-        if (mounted) setLoading(false);
-      });
+        .then((data) => {
+          if (!mounted) return;
+          const paciente = data?.paciente;
+          if (!paciente?.id) {
+            throw new Error('O servidor não confirmou um perfil de paciente válido.');
+          }
+          setProfile(paciente);
+        })
+        .catch((cause) => {
+          if (mounted) {
+            setProfile(null);
+            setError(cause.message || 'Não foi possível consultar o perfil.');
+          }
+        })
+        .finally(() => {
+          if (mounted) setLoading(false);
+        });
 
     return () => { mounted = false; };
   }, [role]);

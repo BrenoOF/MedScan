@@ -69,7 +69,7 @@ docs/                   auditorias e decisões por requisito do backlog
 | Fluxo | Método | Endpoint |
 |---|---|---|
 | Login | POST | `/usuario/usuarioLogin` |
-| Cadastro do paciente | POST | `/paciente/pacienteCadastro` |
+| Cadastro do paciente | POST | `/paciente/pacienteCadastroCompleto` |
 | Sessão | GET | `/usuario/usuarioSession` |
 | Logout | POST | `/usuario/usuarioLogout` |
 | Usuários | POST | `/usuario/usuarioList`, `/usuario/usuarioNew`, `/usuario/usuarioDelete` |

@@ -5,6 +5,3 @@ export const pacientesApi = {
   cadastro: (dados) => post('/paciente/pacienteCadastro', dados),
   atualizar: (dados) => post(optionalPath(import.meta.env.VITE_PACIENTE_ATUALIZAR_PATH, 'A edição do perfil'), dados),
 };
-
-
-
