@@ -10,6 +10,7 @@ import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
+import com.medscan.backend.DTO.Request.PacienteCadastroRequest;
 
 import java.util.Map;
 
@@ -21,22 +22,13 @@ public class PacienteController {
     private final PacienteService pacienteService;
 
     @PostMapping("/pacienteCadastro")
-    public ResponseEntity<Map<String, Object>> cadastrarPaciente(
-            @RequestBody PacienteRequest request) {
-
-        try {
-            PacienteResponse paciente = pacienteService.criar(request);
-
-            return ResponseEntity.ok(Map.of(
-                    "message", "Paciente cadastrado com sucesso",
-                    "paciente", paciente
-            ));
-
-        } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().body(Map.of(
-                    "message", e.getMessage()
-            ));
-        }
+    public ResponseEntity<Map<String, Object>> pacienteCadastro(
+            @RequestBody PacienteCadastroRequest request) {
+        PacienteResponse paciente = pacienteService.pacienteCadastro(request);
+        return ResponseEntity.ok(Map.of(
+                "message", "Paciente cadastrado com sucesso",
+                "paciente", paciente
+        ));
     }
 
     @GetMapping("/pacientePerfil")
