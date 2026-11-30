@@ -7,12 +7,12 @@ O relatório consolidado está em [`docs/AUDITORIA-INTEGRACAO.md`](docs/AUDITORI
 | ID | Funcionalidade | Endpoint real | Método HTTP | Situação | Pendências |
 |---|---|---|---|---|---|
 | FE-04.1 | Login | `/usuario/usuarioLogin` | POST | Parcial | Validar sessão com backend/banco |
-| FE-04.2 | Cadastro completo de paciente | `/paciente/pacienteCadastroCompleto` | POST | Implementada no frontend/backend | Validar com MariaDB |
+| FE-04.2 | Cadastro de paciente | `/paciente/pacienteCadastro` | POST | Implementada no frontend | Validar com o backend oficial |
 | FE-04.3 | Listagem administrativa | `/usuario/usuarioList` | POST | Parcial | Permissão e tela administrativa |
 | FE-04.4 | Edição | Não existe | — | Bloqueada | Backend não expõe endpoint |
 | FE-04.5 | Permissões e perfil | `nivelAcesso` em `/usuario/usuarioSession` | GET | Implementada no frontend | Validar perfis reais com banco |
 | FE-05.1 | Login sem sucesso simulado | `/usuario/usuarioLogin` | POST | Implementada | Falhas permanecem na tela de login |
-| FE-05.2 | Cadastro sem sucesso simulado | `/paciente/pacienteCadastroCompleto` | POST | Implementada | Falhas permanecem no cadastro |
+| FE-05.2 | Cadastro sem sucesso simulado | `/paciente/pacienteCadastro` | POST | Implementada | Falhas permanecem no cadastro |
 | FE-05.3 | Remover persistência local simulada | Não se aplica | — | Implementada | Nenhuma pendência no frontend oficial |
 | FE-05.4 | Confirmação de agendamento persistido | `/agendamento/agendamentoNew` | POST | Implementada | Validar com MariaDB |
 | FE-06.1 | Rotas registradas | `src/App.jsx` | — | Implementada | Nenhuma |
@@ -36,7 +36,7 @@ O relatório consolidado está em [`docs/AUDITORIA-INTEGRACAO.md`](docs/AUDITORI
 | UBS | Serviços por UBS | `/tipoServico/listarPorUnidade` | POST | Integrada | Validar dados reais |
 | Agendamento | Criação | `/agendamento/agendamentoNew` | POST | Implementada | Validar regras/dados reais |
 | Agendamento | Lista do paciente | `/agendamento/agendamentoPacienteList` | GET | Implementada | Validar sessão |
-| Paciente | Cadastro completo | `/paciente/pacienteCadastroCompleto` | POST | Implementada | Validar com MariaDB |
+| Paciente | Cadastro | `/paciente/pacienteCadastro` | POST | Implementada | Validar com o backend oficial |
 | Paciente | Perfil | `/paciente/pacientePerfil` | GET | Não integrado | Avaliar após autenticação |
 
 ## Mocks eliminados

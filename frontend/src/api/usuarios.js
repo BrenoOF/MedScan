@@ -5,6 +5,7 @@ export const usuariosApi = {
   cadastro: (nome, email, senha) => post('/usuario/usuarioCadastro', { nome, email, senha }),
   sessao: () => get('/usuario/usuarioSession'),
   logout: () => post('/usuario/usuarioLogout', {}),
+  atualizarPerfil: (dados) => post('/usuario/usuarioPerfilAtualizar', dados),
   listar: (filtro = 'todos', valor = '') => post('/usuario/usuarioList', {
     filtro: filtro === 'todos' ? 'listar todos' : filtro,
     ...(filtro === 'todos' ? {} : { valor }),
@@ -12,10 +13,14 @@ export const usuariosApi = {
   criarAdministrativo: async (usuario) => {
     const response = await post('/usuario/usuarioNew', usuario);
     if (!response?.usuario?.id) {
-      throw new Error('O servidor não confirmou o cadastro do usuário.');
+      throw new Error('Não foi possível confirmar o cadastro do usuário.');
     }
     return response;
   },
   excluir: (id) => post('/usuario/usuarioDelete', { id }),
   editar: (usuario) => post(optionalPath(import.meta.env.VITE_USUARIO_EDITAR_PATH, 'A edição de usuários'), usuario),
 };
+
+
+
+
