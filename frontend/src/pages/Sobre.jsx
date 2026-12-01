@@ -39,6 +39,19 @@ export default function Sobre(){
         </div>
       </section>
 
+      <section className="about-authors card">
+        <div className="about-authors-image">
+          <img src="/autores.jpeg" alt="Breno, Jade, Rafaela e Isa juntos" />
+        </div>
+        <div className="about-authors-copy">
+          <span className="eyebrow">QUEM FAZ ACONTECER</span>
+          <h2>Por trás do MedScan</h2>
+          <p>O MedScan é fruto de um sonho construído em conjunto por Breno, Jade, Rafaela e Isa. Cada ideia, cada conversa e cada etapa dessa caminhada ajudou a transformar um projeto em uma experiência feita para aproximar pessoas do cuidado em saúde.</p>
+          <p>A Isa seguiu um novo caminho ainda no primeiro ano, mas sua presença continua fazendo parte da nossa história e permanece guardada com carinho em nossos corações. Este projeto carrega um pouco de cada pessoa que acreditou nele.</p>
+          <p>Sem união, dedicação e apoio mútuo, nada disso seria possível. O MedScan existe porque foi criado por pessoas que escolheram sonhar juntas.</p>
+        </div>
+      </section>
+
       <section className="public-cta about-cta"><div><span className="eyebrow">COMECE AGORA</span><h2>Pronto para Começar?</h2><p>{canSchedule?'Agende sua consulta de forma simples e rápida.':'Continue para o seu painel de trabalho.'}</p></div><Link className="btn btn-primary btn-large" to={actionPath}><i className={canSchedule?'pi pi-calendar':'pi pi-arrow-right'}/> {canSchedule?'Começar Agendamento':'Ir para o painel'}</Link></section>
     </main>
   </div>;

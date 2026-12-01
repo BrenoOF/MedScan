@@ -20,7 +20,9 @@ const administradorMenu = [
   { href: '/administrador', icon: 'pi-home', label: 'Visão geral', end: true },
   { href: '/administrador/usuarios', icon: 'pi-users', label: 'Usuários' },
   { href: '/administrador/niveis', icon: 'pi-lock', label: 'Níveis de acesso' },
+  { href: '/administrador/agendamentos', icon: 'pi-calendar', label: 'Agendamentos' },
   { href: '/administrador/unidades', icon: 'pi-building', label: 'Unidades e serviços' },
+  { href: '/administrador/buscas-ativas', icon: 'pi-search', label: 'Busca ativa' },
   { href: '/app/perfil', icon: 'pi-user', label: 'Meu perfil' },
 ];
 export const homeForRole = (role) => role === 'administrador' ? '/administrador' : role === 'atendente' ? '/atendente' : '/app';

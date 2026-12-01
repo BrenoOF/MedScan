@@ -10,6 +10,19 @@ const INITIAL = {
   cidade: '', uf: '', cep: '', complemento: '',
 };
 
+function dataLimiteMaioridade() {
+  const data = new Date();
+  data.setFullYear(data.getFullYear() - 18);
+  const ano = data.getFullYear();
+  const mes = String(data.getMonth() + 1).padStart(2, '0');
+  const dia = String(data.getDate()).padStart(2, '0');
+  return `${ano}-${mes}-${dia}`;
+}
+
+function possuiDezoitoAnos(dataNascimento) {
+  return Boolean(dataNascimento) && dataNascimento <= dataLimiteMaioridade();
+}
+
 export default function CadastroPaciente() {
   const [step, setStep] = useState(1);
   const [form, setForm] = useState(INITIAL);
@@ -31,6 +44,10 @@ export default function CadastroPaciente() {
     const nascimento = form.dataNascimento ? new Date(`${form.dataNascimento}T00:00:00`) : null;
     if (step === 2 && (!/^\d{11}$/.test(form.cpf.replace(/\D/g, '')) || !nascimento || nascimento > new Date() || !form.genero)) {
       setError('Informe CPF, data de nascimento e gênero.');
+      return false;
+    }
+    if (step === 2 && !possuiDezoitoAnos(form.dataNascimento)) {
+      setError('É necessário ter pelo menos 18 anos para criar uma conta.');
       return false;
     }
     if (step === 3 && (!form.logradouro.trim() || !form.numero.trim() || !form.bairro.trim() ||
@@ -87,7 +104,7 @@ export default function CadastroPaciente() {
     }
   }
   const field = (label, key, type = 'text', required = true) => (
-    <label className="field"><span>{label}</span><input type={type} required={required} value={form[key]} disabled={loading} onChange={(event) => update(key, event.target.value)} /></label>
+    <label className="field"><span>{label}</span><input type={type} required={required} max={key === 'dataNascimento' ? dataLimiteMaioridade() : undefined} value={form[key]} disabled={loading} onChange={(event) => update(key, event.target.value)} /></label>
   );
   return <div className="auth-page"><div className="auth-panel"><div className="auth-top"><Link to="/"><img src="/a.png" alt="MedScan" /></Link><Link className="back-link" to="/">Voltar ao início</Link></div><div className="auth-body"><div className="auth-heading"><span className="eyebrow">CADASTRO DE PACIENTE</span><h1>Etapa {step} de 3</h1><p>Preencha seus dados para criar seu acesso.</p></div><form className="auth-form" onSubmit={step === 3 ? submit : (event) => { event.preventDefault(); if (validate()) setStep(step + 1); }}>{error && <Alert type="error">{error}</Alert>}{step === 1 && <>{field('Nome completo', 'nome')}{field('E-mail', 'email', 'email')}{field('Telefone com DDD', 'telefone', 'tel')}{field('Senha', 'senha', 'password')}{field('Confirmar senha', 'confirmarSenha', 'password')}</>}{step === 2 && <>{field('CPF', 'cpf')}{field('Data de nascimento', 'dataNascimento', 'date')}<label className="field"><span>Gênero</span><select required value={form.genero} disabled={loading} onChange={(event) => update('genero', event.target.value)}><option value="">Selecione</option><option value="Masculino">Masculino</option><option value="Feminino">Feminino</option><option value="Outro">Outro</option></select></label></>}{step === 3 && <><label className="field"><span>CEP</span><input required inputMode="numeric" maxLength={9} value={form.cep} disabled={loading||cepLoading} onChange={(event) => update('cep', event.target.value)} onBlur={lookupCep}/><small>{cepLoading?'Consultando CEP...':'O endereço será preenchido automaticamente.'}</small></label>{field('Logradouro', 'logradouro')}{field('Número', 'numero')}{field('Bairro', 'bairro')}{field('Cidade', 'cidade')}{field('UF', 'uf')}{field('Complemento', 'complemento', 'text', false)}</>}<div className="form-actions">{step > 1 && <button type="button" className="btn btn-outline" onClick={() => { setError(''); setStep(step - 1); }} disabled={loading||cepLoading}>Voltar</button>}<button className="btn btn-primary" disabled={loading||cepLoading}>{loading ? 'Enviando...' : step === 3 ? 'Concluir cadastro' : 'Próximo'}</button></div><p className="auth-switch">Já possui conta? <Link to="/login">Entrar</Link></p></form></div></div>
     <aside className="auth-aside">

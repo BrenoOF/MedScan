@@ -23,7 +23,7 @@ export function PendingFeature({ feature, details }) {
 }
 export function StatusBadge({ status }) {
   const s = String(status ?? '').toLowerCase();
-  const style = /confirm|conclu|realiz/.test(s) ? 'good' : /cancel|recus/.test(s) ? 'bad' : 'waiting';
+  const style = /agendad|confirm|conclu|realiz/.test(s) ? 'good' : /rejeitad|cancel|recus/.test(s) ? 'bad' : 'waiting';
   return <span className={`status-badge ${style}`}>{status || 'Não informado'}</span>;
 }
 
