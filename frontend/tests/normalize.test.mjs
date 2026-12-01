@@ -21,5 +21,7 @@ test('reconhece perfis sem conceder administrador por padrão',()=>{
 });
 test('padroniza apresentação de status',()=>{
  assert.equal(statusLabel('PENDENTE'),'Pendente');
+ assert.equal(statusLabel('AGENDADO'),'Agendado');
+ assert.equal(statusLabel('REJEITADO'),'Rejeitado');
  assert.equal(statusLabel('CONFIRMADO'),'Confirmado');
 });

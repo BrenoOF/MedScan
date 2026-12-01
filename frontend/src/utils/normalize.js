@@ -11,7 +11,7 @@ export function ubsCity(item) { return item?.cidade ?? item?.municipio?.nome ?? 
 export function serviceId(item) { return String(item?.id ?? item?.tipoServicoId ?? item?.codigo ?? ''); }
 export function serviceName(item) { return item?.descricao ?? item?.nome ?? item?.tipoAgendamento?.descricao ?? item?.tipoAgendamento?.nome ?? `Serviço ${serviceId(item)}`; }
 export function statusLabel(status) {
-  return ({ PENDENTE: 'Pendente', CONFIRMADO: 'Confirmado', CONFIRMADA: 'Confirmado', CANCELADO: 'Cancelado', CANCELADA: 'Cancelado', CONCLUIDO: 'Concluído', REALIZADO: 'Realizado' })[String(status ?? '').toUpperCase()] || (status || 'Não informado');
+  return ({ PENDENTE: 'Pendente', AGENDADO: 'Agendado', REJEITADO: 'Rejeitado', CONFIRMADO: 'Confirmado', CONFIRMADA: 'Confirmado', CANCELADO: 'Cancelado', CANCELADA: 'Cancelado', CONCLUIDO: 'Concluído', REALIZADO: 'Realizado' })[String(status ?? '').toUpperCase()] || (status || 'Não informado');
 }
 export function parseRole(usuario) {
   const values = [usuario?.perfil, usuario?.papel, usuario?.role, usuario?.nivelAcesso?.descricao, usuario?.nivelAcesso?.nome, usuario?.nivelAcesso?.funcao?.descricao, usuario?.NivelAcesso?.descricao, usuario?.funcao?.descricao,

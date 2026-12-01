@@ -52,7 +52,7 @@ export function AuthProvider({ children }) {
     setUser(null);
     setStatus('anonymous');
   }, []);
-  const value = useMemo(() => ({ user, role: parseRole(user), status, connectionMessage, login, logout, refresh }), [user, status, connectionMessage, login, logout, refresh]);
+  const value = useMemo(() => ({ user, role: parseRole(user), status, connectionMessage, login, logout, refresh, atualizarUsuario: setUser }), [user, status, connectionMessage, login, logout, refresh]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

@@ -39,6 +39,7 @@ export default function App(){return <Routes>
         <Route path="/administrador/usuarios" element={<Usuarios/>}/>
         <Route path="/administrador/usuarios/novo" element={<UsuarioNovo/>}/>
         <Route path="/administrador/niveis" element={<Niveis/>}/>
+        <Route path="/administrador/agendamentos" element={<Atendente administrador/>}/>
         <Route path="/administrador/unidades" element={<Unidades administrador/>}/>
       </Route>
     </Route>
