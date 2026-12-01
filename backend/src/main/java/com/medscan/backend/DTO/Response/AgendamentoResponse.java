@@ -1,20 +1,21 @@
 package com.medscan.backend.DTO.Response;
 
+import com.medscan.backend.Model.Agendamento;
+
 import java.time.LocalDate;
 import java.time.LocalTime;
 
 public record AgendamentoResponse(
         Long id,
-        PacienteResponse paciente,
-        AtendenteResponse atendente,
-        TipoServicoResponse tipoServico,
-        LocalDate diaCadastro,
-        LocalTime horaCadastro,
+        String pacienteNome,
+        UnidadeResumo unidadeSaude,
+        TipoServicoCatalogoResponse tipoServico,
+        Long atendenteId,
         LocalDate diaAgendamento,
         LocalTime horaAgendamento,
-        Integer escalaDor,
-        String sintomas,
-        String classificacaoRisco,
-        BuscaAtivaResponse buscaAtiva,
-        String status
-) {}
+        String descricaoBuscaAtiva,
+        Agendamento.Status status
+) {
+    public record UnidadeResumo(Long cnes, String nome) {
+    }
+}

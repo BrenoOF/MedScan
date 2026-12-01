@@ -33,7 +33,7 @@ public class Agendamento {
     private Paciente paciente;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "atendenteid", nullable = false)
+    @JoinColumn(name = "atendenteid")
     private Atendente atendente;
 
     @ManyToOne(fetch = FetchType.LAZY)

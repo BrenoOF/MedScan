@@ -7,10 +7,9 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
+import com.medscan.backend.DTO.Request.PerfilAtualizarRequest;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -22,6 +21,11 @@ import java.util.Map;
 public class UsuarioController {
 
     private final UsuarioService usuarioService;
+
+    @PostMapping("/usuarioPerfilAtualizar")
+    public Map<String, Object> atualizarPerfil(@RequestBody PerfilAtualizarRequest request, Authentication auth) {
+        return Map.of("usuario", usuarioService.atualizarPerfil(auth.getName(), request));
+    }
 
     @PostMapping("/usuarioCadastro")
     public ResponseEntity<Map<String, Object>> cadastrarUsuario(@RequestBody UsuarioRequest request) {
@@ -44,16 +48,8 @@ public class UsuarioController {
     }
 
     @GetMapping("/usuarioSession")
-    public ResponseEntity<Map<String, Object>> usuarioLogado() {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-
-        if (auth == null || !auth.isAuthenticated() || auth instanceof AnonymousAuthenticationToken) {
-            return ResponseEntity.status(401).body(Map.of("message", "Nenhum usuário logado"));
-        }
-
-        UsuarioResponse usuario = usuarioService.buscarPorEmail(auth.getName())
-                .stream().findFirst()
-                .orElseThrow(() -> new RuntimeException("Usuário não encontrado"));
+    public ResponseEntity<Map<String, Object>> usuarioLogado(Authentication auth) {
+        UsuarioResponse usuario = usuarioService.buscarUsuarioDaSessao(auth.getName());
 
         return ResponseEntity.ok(Map.of("usuario", usuario));
     }

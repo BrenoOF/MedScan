@@ -19,4 +19,8 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
 
     Optional<Usuario> findUsuarioByEmailEqualsIgnoreCase(String email);
 
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @org.springframework.data.jpa.repository.Query("select u from Usuario u where lower(u.email) = lower(:email)")
+    Optional<Usuario> buscarParaAtualizarPerfil(
+            @org.springframework.data.repository.query.Param("email") String email);
 }

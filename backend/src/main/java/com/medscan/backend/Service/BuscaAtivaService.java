@@ -6,9 +6,15 @@ import com.medscan.backend.Model.BuscaAtiva;
 import com.medscan.backend.Repository.JPA.BuscaAtivaRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -17,40 +23,44 @@ public class BuscaAtivaService {
     private final BuscaAtivaRepository buscaAtivaRepository;
 
     @PreAuthorize("isAuthenticated()")
-    public List<BuscaAtivaResponse> listar() {
-        return toResponseList(buscaAtivaRepository.findAll());
+    @Transactional(readOnly = true)
+    public List<BuscaAtivaResponse> listar(Long id) {
+        Authentication autenticacao = SecurityContextHolder.getContext().getAuthentication();
+        Set<String> permissoes = autenticacao.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority)
+                .collect(Collectors.toSet());
+        boolean admin = permissoes.contains("ROLE_ADMIN") || permissoes.contains("ROLE_ADMINISTRADOR");
+        boolean gerenciaAvulsas = admin && (permissoes.contains("CRIARBUSCAATIVA")
+                || permissoes.contains("DELETARBUSCAATIVA"));
+
+        return buscaAtivaRepository.listarAcessiveis(id, autenticacao.getName(),
+                        permissoes.contains("ROLE_PACIENTE"), permissoes.contains("ROLE_ATENDENTE"), gerenciaAvulsas)
+                .stream()
+                .map(this::toResponse)
+                .toList();
     }
 
-    @PreAuthorize("isAuthenticated()")
-    public BuscaAtivaResponse buscarPorId(Long id) {
-        BuscaAtiva buscaAtiva = buscaAtivaRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Busca ativa não encontrada"));
-        return toResponse(buscaAtiva);
-    }
-
-    @PreAuthorize("hasAuthority('CRIARBUSCAATIVA')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'ADMINISTRADOR') and hasAuthority('CRIARBUSCAATIVA')")
     public BuscaAtivaResponse criar(BuscaAtivaRequest request) {
+        String descricao = request.descricao() == null ? "" : request.descricao().trim();
+        if (descricao.isEmpty() || descricao.length() > 255) {
+            throw new IllegalArgumentException("Informe uma descrição de até 255 caracteres.");
+        }
+
         BuscaAtiva buscaAtiva = new BuscaAtiva();
-        BuscaAtiva salvo = buscaAtivaRepository.save(buscaAtiva);
-        return toResponse(salvo);
+        buscaAtiva.setDescricao(descricao);
+        return toResponse(buscaAtivaRepository.save(buscaAtiva));
     }
 
-    @PreAuthorize("hasAuthority('DELETARBUSCAATIVA')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'ADMINISTRADOR') and hasAuthority('DELETARBUSCAATIVA')")
+    @Transactional
     public void deletar(Long id) {
-        BuscaAtiva buscaAtiva = buscaAtivaRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Busca ativa não encontrada"));
-        buscaAtivaRepository.delete(buscaAtiva);
+        if (buscaAtivaRepository.deletarAvulsa(id) == 0) {
+            throw new IllegalArgumentException("Busca ativa avulsa não encontrada.");
+        }
     }
 
-    private BuscaAtivaResponse toResponse(BuscaAtiva b) {
-        return new BuscaAtivaResponse(
-                b.getId(),
-                null,
-                b.getDescricao()
-        );
-    }
-
-    private List<BuscaAtivaResponse> toResponseList(List<BuscaAtiva> list) {
-        return list.stream().map(this::toResponse).toList();
+    private BuscaAtivaResponse toResponse(BuscaAtiva buscaAtiva) {
+        return new BuscaAtivaResponse(buscaAtiva.getId(), null, buscaAtiva.getDescricao());
     }
 }

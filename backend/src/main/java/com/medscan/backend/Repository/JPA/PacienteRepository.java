@@ -11,4 +11,6 @@ public interface PacienteRepository extends JpaRepository<Paciente, Long> {
 
     // Adicione esta linha para o ArquivoService conseguir buscar o paciente logado
     Optional<Paciente> findByUsuarioId(Long usuarioId);
+
+    Optional<Paciente> findByUsuarioEmailEqualsIgnoreCase(String email);
 }

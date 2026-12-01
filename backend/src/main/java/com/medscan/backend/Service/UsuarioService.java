@@ -19,8 +19,10 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
+import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.stereotype.Service;
+import com.medscan.backend.DTO.Request.PerfilAtualizarRequest;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -32,8 +34,9 @@ public class UsuarioService {
     private final UsuarioRepository usuarioRepository;
     private final NivelAcessoRepository nivelAcessoRepository;
     private final PasswordEncoder passwordEncoder;
-    private static final Long ID_NIVEL_PACIENTE_PADRAO = 1L;
+    private static final Long ID_NIVEL_PACIENTE_PADRAO = 3L;
     private final AuthenticationManager authenticationManager;
+    private final SecurityContextRepository securityContextRepository;
 
     public UsuarioResponse loginUsuario(UsuarioRequest usuarioRequest,
                                         HttpServletRequest httpRequest,
@@ -43,15 +46,50 @@ public class UsuarioService {
                 new UsernamePasswordAuthenticationToken(usuarioRequest.email(), usuarioRequest.senha())
         );
 
-        Usuario usuario = usuarioRepository.findUsuarioByEmailEqualsIgnoreCase(usuarioRequest.email())
-                .orElseThrow(() -> new BadCredentialsException("Credenciais inválidas"));
+        UsuarioResponse usuario = buscarUsuarioDaSessao(auth.getName());
+
+        if (httpRequest.getSession(false) != null) {
+            httpRequest.changeSessionId();
+        }
 
         SecurityContext context = SecurityContextHolder.createEmptyContext();
         context.setAuthentication(auth);
         SecurityContextHolder.setContext(context);
 
-        new HttpSessionSecurityContextRepository().saveContext(context, httpRequest, httpResponse);
+        securityContextRepository.saveContext(context, httpRequest, httpResponse);
 
+        return usuario;
+    }
+
+    public UsuarioResponse buscarUsuarioDaSessao(String email) {
+        return usuarioRepository.findUsuarioByEmailEqualsIgnoreCase(email)
+                .map(this::toResponse)
+                .orElseThrow(() -> new BadCredentialsException("Credenciais inválidas"));
+    }
+
+    @Transactional
+    public UsuarioResponse atualizarPerfil(String email, PerfilAtualizarRequest request) {
+        Usuario usuario = usuarioRepository.buscarParaAtualizarPerfil(email)
+                .orElseThrow(() -> new IllegalArgumentException("Usuário não encontrado"));
+        String nome = request.nome() == null ? "" : request.nome().strip();
+        String telefone = request.telefone() == null ? null : request.telefone().strip();
+        if (nome.isEmpty() || nome.length() > 100 || (telefone != null && telefone.length() > 20)) {
+            throw new IllegalArgumentException("Informe um nome e um telefone válidos");
+        }
+        if (request.senhaAtual() != null || request.novaSenha() != null || request.confirmacaoNovaSenha() != null) {
+            if (request.novaSenha() == null || request.novaSenha().length() < 6 ||
+                    request.novaSenha().getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72 ||
+                    !request.novaSenha().equals(request.confirmacaoNovaSenha())) {
+                throw new IllegalArgumentException("Confira a nova senha e sua confirmação");
+            }
+            if (request.senhaAtual() == null ||
+                    !passwordEncoder.matches(request.senhaAtual(), usuario.getSenha())) {
+                throw new IllegalArgumentException("Senha atual incorreta");
+            }
+            usuario.setSenha(passwordEncoder.encode(request.novaSenha()));
+        }
+        usuario.setNome(nome);
+        usuario.setTelefone(telefone);
         return toResponse(usuario);
     }
 
@@ -81,6 +119,7 @@ public class UsuarioService {
         return toResponse(usuario);
     }
 
+    @Transactional
     public UsuarioResponse cadastrarUsuario(UsuarioRequest usuarioRequest) {
 
         if (usuarioRequest.nome() == null || usuarioRequest.nome().isBlank()) {
@@ -108,6 +147,7 @@ public class UsuarioService {
         usuario.setSenha(passwordEncoder.encode(usuarioRequest.senha()));
 
         NivelAcesso nivelPaciente = nivelAcessoRepository.findById(ID_NIVEL_PACIENTE_PADRAO)
+                .filter(nivel -> "Paciente".equalsIgnoreCase(nivel.getFuncao().getNome().trim()))
                 .orElseThrow(() -> new RuntimeException("Nível padrão de paciente não configurado"));
 
         usuario.setNivelAcesso(nivelPaciente);

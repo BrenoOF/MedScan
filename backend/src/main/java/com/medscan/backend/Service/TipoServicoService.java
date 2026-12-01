@@ -1,6 +1,6 @@
 package com.medscan.backend.Service;
 
-import com.medscan.backend.DTO.Response.TipoAgendamentoResponse;
+import com.medscan.backend.DTO.Response.TipoServicoCatalogoResponse;
 import com.medscan.backend.Repository.JPA.TipoServicoRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -15,7 +15,7 @@ public class TipoServicoService {
     private final TipoServicoRepository tipoServicoRepository;
 
     @PreAuthorize("isAuthenticated()")
-    public List<TipoAgendamentoResponse> listarPorUnidade(Long cnes) {
+    public List<TipoServicoCatalogoResponse> listarPorUnidade(Long cnes) {
         return tipoServicoRepository.buscarPorCnes(cnes);
     }
 }

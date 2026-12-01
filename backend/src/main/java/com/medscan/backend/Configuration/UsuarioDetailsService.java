@@ -33,8 +33,9 @@ public class UsuarioDetailsService implements UserDetailsService {
         for (TipoNivelAcesso tipo : nivelAcesso.getTipoNivelAcessoList()) {
             CategoriaNivelAcesso categoria = tipo.getCategoriaNivelAcesso();
             for (ConfigNivelAcesso config : categoria.getConfigNivelAcessoList()) {
-                if (Boolean.TRUE.equals(config.getStatus())) {
-                    authorities.add(new SimpleGrantedAuthority(normalizar(config.getDescricao())));
+                String permissao = normalizar(config.getDescricao());
+                if (Boolean.TRUE.equals(config.getStatus()) && !permissao.startsWith("ROLE_")) {
+                    authorities.add(new SimpleGrantedAuthority(permissao));
                 }
             }
         }

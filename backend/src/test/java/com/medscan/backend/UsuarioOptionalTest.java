@@ -16,6 +16,7 @@ import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 
 import java.util.List;
 import java.util.Optional;
@@ -34,7 +35,7 @@ class UsuarioOptionalTest {
     private final AuthenticationManager authenticationManager = request ->
             UsernamePasswordAuthenticationToken.authenticated(request.getPrincipal(), null, List.of());
     private final UsuarioService usuarioService = new UsuarioService(
-            repository, null, null, authenticationManager);
+            repository, null, null, authenticationManager, new HttpSessionSecurityContextRepository());
     private final UsuarioRequest credenciais = new UsuarioRequest(null, null, EMAIL, "senha", null, null);
 
     @AfterEach

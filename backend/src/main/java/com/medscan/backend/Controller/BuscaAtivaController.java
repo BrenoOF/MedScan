@@ -7,7 +7,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -21,26 +20,14 @@ public class BuscaAtivaController {
     @PostMapping("/buscaAtivaList")
     public ResponseEntity<Map<String, Object>> listarBuscaAtiva(@RequestBody(required = false) Map<String, Long> filtros) {
 
-        List<BuscaAtivaResponse> lista;
-
-        if (filtros != null && filtros.get("id") != null) {
-            try {
-                lista = List.of(buscaAtivaService.buscarPorId(filtros.get("id")));
-            } catch (RuntimeException e) {
-                lista = List.of();
-            }
-        } else {
-            lista = buscaAtivaService.listar();
-        }
+        Long id = filtros == null ? null : filtros.get("id");
+        List<BuscaAtivaResponse> lista = buscaAtivaService.listar(id);
 
         if (lista.isEmpty()) {
             return ResponseEntity.noContent().build();
         }
 
-        Map<String, Object> response = new HashMap<>();
-        response.put("buscaAtivas", lista);
-
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(Map.of("buscaAtivas", lista));
     }
 
     @PostMapping("/buscaAtivaNew")

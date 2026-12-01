@@ -1,6 +1,6 @@
 package com.medscan.backend.Controller;
 
-import com.medscan.backend.DTO.Response.TipoAgendamentoResponse;
+import com.medscan.backend.DTO.Response.TipoServicoCatalogoResponse;
 import com.medscan.backend.Service.TipoServicoService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -20,7 +20,7 @@ public class TipoServicoController {
     @PostMapping("/listarPorUnidade")
     public ResponseEntity<?> listar(@RequestBody Map<String, Long> req) {
         Long cnes = req.get("unidadeId");
-        List<TipoAgendamentoResponse> lista = tipoServicoService.listarPorUnidade(cnes);
+        List<TipoServicoCatalogoResponse> lista = tipoServicoService.listarPorUnidade(cnes);
 
         if (lista.isEmpty()) {
             return ResponseEntity.noContent().build();
