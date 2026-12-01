@@ -1,8 +1,9 @@
 ﻿import { useEffect, useState } from 'react';
 import { useLocation, Link } from 'react-router-dom';
 import { agendamentosApi } from '../api/agendamentos.js';
+import { unidadesApi } from '../api/unidades.js';
 import { consolidarUbsLins } from '../data/cnesLins.js';
-import { ubsId, ubsName, serviceId, serviceName } from '../utils/normalize.js';
+import { listFrom, ubsId, ubsName, serviceId, serviceName } from '../utils/normalize.js';
 import { Alert, Loading, PageHeading } from '../components/Feedback.jsx';
 
 const INITIAL = { unidadeId:'', tipoServicoId:'', diaAgendamento:'', horaAgendamento:'', escalaDor:'0', sintomas:'', queixa:'', classificacaoRisco:'NAO_URGENTE' };
@@ -26,14 +27,14 @@ export default function Agendar(){
   },[location.key]);
   useEffect(()=>{
     if(!form.unidadeId){setServicos([]);return;}
-    const unidade=unidades.find((item)=>String(ubsId(item))===String(form.unidadeId));
-    const cnesServices=(unidade?.instalacoes||[]).map((item)=>({
-      id:String(item.codigo),
-      descricao:item.nome || `Serviço CNES ${item.codigo}`,
-    }));
-    setServicos(cnesServices);
-    setServicosLoading(false);
-  },[form.unidadeId,unidades]);
+    let mounted=true;
+    setServicosLoading(true);setServicos([]);setError('');
+    unidadesApi.servicos(form.unidadeId)
+      .then((data)=>{if(mounted)setServicos(listFrom(data,['tipoServico','tipoServicos','servicos']));})
+      .catch((cause)=>{if(mounted)setError(cause.message||'Não foi possível carregar os serviços desta UBS.');})
+      .finally(()=>{if(mounted)setServicosLoading(false);});
+    return()=>{mounted=false;};
+  },[form.unidadeId]);
   function update(key,val){setForm(prev=>({...prev,[key]:val,...(key==='unidadeId'?{tipoServicoId:''}:{})}));setError('');}
   function next(e){e.preventDefault();if(!form.unidadeId||!form.tipoServicoId||!form.queixa.trim()){setError('Selecione a UBS, o serviço e descreva brevemente sua necessidade.');return;}setError('');setStep(2);}
   async function submit(e){e.preventDefault();setError('');setSuccess('');if(!READY){setError('Não foi possível registrar a solicitação no momento.');return;}
