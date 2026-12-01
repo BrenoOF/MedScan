@@ -12,6 +12,7 @@ import Administrador from './pages/Administrador.jsx';
 import { Usuarios, UsuarioNovo } from './pages/Usuarios.jsx';
 import Niveis from './pages/Niveis.jsx';
 import Sobre from './pages/Sobre.jsx';
+import BuscasAtivas from './pages/BuscasAtivas.jsx';
 import { AppLayout } from './components/Layout.jsx';
 import { RequireAuth, GuestOnly } from './components/Access.jsx';
 
@@ -41,6 +42,7 @@ export default function App(){return <Routes>
         <Route path="/administrador/niveis" element={<Niveis/>}/>
         <Route path="/administrador/agendamentos" element={<Atendente administrador/>}/>
         <Route path="/administrador/unidades" element={<Unidades administrador/>}/>
+        <Route path="/administrador/buscas-ativas" element={<BuscasAtivas/>}/>
       </Route>
     </Route>
   </Route>

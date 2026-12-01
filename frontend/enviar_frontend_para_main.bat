@@ -29,7 +29,7 @@ echo Sincronizando apenas a pasta frontend...
 
 robocopy "%ORIGEM%" "%TEMP_REPO%\frontend" /MIR /R:2 /W:1 ^
   /XD node_modules dist .git ^
-  /XF .env *.log >nul
+  /XF .env *.log *.bat >nul
 
 if errorlevel 8 (
     echo ERRO: Falha ao copiar o frontend.

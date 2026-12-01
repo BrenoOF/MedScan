@@ -140,13 +140,13 @@ export default function Perfil() {
           complemento: form.complemento.trim(),
         });
         if (!resposta?.paciente?.id || !resposta.paciente.usuario?.id) {
-          throw new Error('O servidor não retornou o perfil atualizado.');
+          throw new Error('Não foi possível confirmar a atualização do perfil.');
         }
         setPaciente(resposta.paciente);
         atualizarUsuario(resposta.paciente.usuario);
       } else {
         const resposta = await usuariosApi.atualizarPerfil(conta);
-        if (!resposta?.usuario?.id) throw new Error('O servidor não retornou a conta atualizada.');
+        if (!resposta?.usuario?.id) throw new Error('Não foi possível confirmar a atualização da conta.');
         atualizarUsuario(resposta.usuario);
       }
       setRascunho(null);
